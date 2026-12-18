@@ -20,7 +20,7 @@
       "id": "b3d94e18-7a52-4f6c-8e20-1c9f4a6d3e02",
       "name": "Home Dashboard Keypad",
       "namespace": "homedashboard",
-      "location": "https://raw.githubusercontent.com/offtohavasu/hubitat-home-dashboard/main/HomeDashboardKeypad.groovy",
+      "location": "https://raw.githubusercontent.com/offtohavasu/Hubitat-Home-Dashboard---Core/main/HomeDashboardKeypad.groovy",
       "required": false
     }
   ]
