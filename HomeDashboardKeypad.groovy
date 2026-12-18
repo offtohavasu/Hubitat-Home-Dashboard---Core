@@ -13,7 +13,7 @@
 import groovy.json.JsonOutput
 
 metadata {
-    definition(name: "Home Dashboard Keypad", namespace: "homedashboard", author: "YOUR NAME", importUrl: "https://raw.githubusercontent.com/YOUR_GITHUB_USER/hubitat-home-dashboard/main/HomeDashboardKeypad.groovy") {
+    definition(name: "Home Dashboard Keypad", namespace: "homedashboard", author: "YOUR NAME", importUrl: "https://raw.githubusercontent.com/offtohavasu/Hubitat-Home-Dashboard---Core/main/HomeDashboardKeypad.groovy") {
         capability "Actuator"
         capability "Sensor"
         capability "LockCodes"

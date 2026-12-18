@@ -1,11 +1,11 @@
 {
-  "author": "curtman3",
-  "gitHubUrl": "https://github.com/offtohavasu/hubitat-home-dashboard",
+  "author": "YOUR NAME",
+  "gitHubUrl": "https://github.com/offtohavasu/Hubitat-Home-Dashboard---Core",
   "packages": [
     {
       "name": "Home Dashboard",
       "category": "Control",
-      "location": "https://raw.githubusercontent.com/offtohavasu/hubitat-home-dashboard/main/packageManifest.json",
+      "location": "https://raw.githubusercontent.com/offtohavasu/Hubitat-Home-Dashboard---Core/main/packageManifest.json",
       "description": "Self-hosted tablet dashboard: rooms, climate, security keypad, favorites and a photo screensaver."
     }
   ]

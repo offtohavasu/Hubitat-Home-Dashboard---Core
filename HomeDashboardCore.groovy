@@ -30,7 +30,7 @@ definition(
     namespace: "custom.dashboard",
     author: "YOUR NAME",
     description: "Locally hosted smart home dashboard with rooms, climate, security keypad, favorites and a photo screensaver",
-    importUrl: "https://raw.githubusercontent.com/YOUR_GITHUB_USER/hubitat-home-dashboard/main/HomeDashboardCore.groovy",
+    importUrl: "https://raw.githubusercontent.com/offtohavasu/Hubitat-Home-Dashboard---Core/main/HomeDashboardCore.groovy",
     iconUrl: "",
     iconX2Url: "",
     category: "Convenience",
