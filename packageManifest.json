@@ -10,7 +10,7 @@
       "id": "6f1a2c54-3b7e-4d0a-9c11-5a8e0d2b7c01",
       "name": "Home Dashboard - Core",
       "namespace": "custom.dashboard",
-      "location": "https://raw.githubusercontent.com/offtohavasu/hubitat-home-dashboard/main/HomeDashboardCore.groovy",
+      "location": "https://raw.githubusercontent.com/offtohavasu/Hubitat-Home-Dashboard---Core/main/HomeDashboardCore.groovy",
       "required": true,
       "oauth": true
     }
