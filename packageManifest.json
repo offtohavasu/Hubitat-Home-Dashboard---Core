@@ -1,0 +1,27 @@
+{
+  "packageName": "Home Dashboard",
+  "author": "Curtman3",
+  "version": "0.26.0",
+  "minimumHEVersion": "2.3.4",
+  "dateReleased": "2026-12-18",
+  "releaseNotes": "First public release.",
+  "apps": [
+    {
+      "id": "6f1a2c54-3b7e-4d0a-9c11-5a8e0d2b7c01",
+      "name": "Home Dashboard - Core",
+      "namespace": "custom.dashboard",
+      "location": "https://raw.githubusercontent.com/offtohavasu/hubitat-home-dashboard/main/HomeDashboardCore.groovy",
+      "required": true,
+      "oauth": true
+    }
+  ],
+  "drivers": [
+    {
+      "id": "b3d94e18-7a52-4f6c-8e20-1c9f4a6d3e02",
+      "name": "Home Dashboard Keypad",
+      "namespace": "homedashboard",
+      "location": "https://raw.githubusercontent.com/offtohavasu/hubitat-home-dashboard/main/HomeDashboardKeypad.groovy",
+      "required": false
+    }
+  ]
+}
