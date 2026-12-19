@@ -1,7 +1,7 @@
 
 /*
  * Home Dashboard - Core
- * Version: 0.26.0
+ * Version: 0.26.1
  *
  * MILESTONE 1F - LIVE HOME OVERVIEW
  * - OAuth-protected endpoints
@@ -247,7 +247,7 @@ def mainPage() {
     }
 }
 
-String appVersion() { return "0.26.0" }
+String appVersion() { return "0.26.1" }
 
 def dashboardUrl() {
     return "${getFullLocalApiServerUrl()}/dashboard?access_token=${state.accessToken}"
@@ -392,7 +392,6 @@ def dashboard() {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Home Dashboard</title>
@@ -1099,6 +1098,7 @@ details[open] summary:after { content:"−"; }
 </div>
 
 <script>
+(function(){if(location.protocol!=="https:")return;const f=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("http:")===0)u="https:"+u.slice(5);return f.call(window,u,o);};})();
 const STATUS_URL = "${statusUrl}";
 const DEVICES_URL = "${devicesUrl}";
 const DEVICE_STATES_URL = "${apiBase}/api/device-states?access_token=${state.accessToken}";
