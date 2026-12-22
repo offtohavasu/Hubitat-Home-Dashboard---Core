@@ -1,7 +1,7 @@
 
 /*
  * Home Dashboard - Core
- * Version: 0.26.1
+ * Version: 0.27.1
  *
  * MILESTONE 1F - LIVE HOME OVERVIEW
  * - OAuth-protected endpoints
@@ -247,7 +247,7 @@ def mainPage() {
     }
 }
 
-String appVersion() { return "0.26.1" }
+String appVersion() { return "0.27.1" }
 
 def dashboardUrl() {
     return "${getFullLocalApiServerUrl()}/dashboard?access_token=${state.accessToken}"
@@ -399,6 +399,10 @@ def dashboard() {
 
 <style>
 * { box-sizing:border-box; }
+.home-component > .agenda-card { display:flex !important; flex-direction:column; }
+.home-component > .agenda-card .agenda-frame { flex:1 1 0; min-height:140px; margin-top:10px; border-radius:8px; overflow:hidden; position:relative; }
+.agenda-frame.has-frame { background:#fff; }
+.home-component > .agenda-card .agenda-frame iframe { position:absolute; top:0; left:0; width:100%; height:100%; min-height:0; border:0; }
 .calendar-frame { width:100%; overflow-x:auto; margin-top:14px; background:#fff; border-radius:8px; }
 #calendarPageEvents.calendar-frame iframe { min-height:calc(100vh - 240px); }
 .calendar-frame iframe { display:block; width:100% !important; max-width:100%; min-height:600px; border:0 !important; }
@@ -924,6 +928,7 @@ details[open] summary:after { content:"−"; }
                 <div class="card-detail" id="weatherFeelsLike">Feels like --</div><div class="weather-range" id="weatherTodayRange">Today: --° / --°</div><div class="weather-forecast" id="weatherForecast"></div><div class="weather-updated" id="weatherUpdated">Using Hubitat location</div>
             </div></div>
             <div class="home-component" data-home-id="radar"><div class="card weather-radar-card"><div class="card-title">Weather Radar</div><div class="radar-toolbar"><button id="radarPrevious" class="small-button" type="button">‹</button><button id="radarPlay" class="small-button" type="button">▶ Play</button><button id="radarNext" class="small-button" type="button">›</button><span id="radarTimestamp" class="weather-updated">Loading radar...</span></div><div id="weatherRadarMap" class="weather-radar-map"><div class="empty">Loading local radar...</div></div><div class="weather-updated">Radar data by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Map © OpenStreetMap</div></div></div>
+            <div class="home-component" data-home-id="agenda"><div class="card agenda-card"><div class="card-title">Today</div><div class="card-detail" id="homeAgendaSummary">Upcoming events from your family calendar</div><div id="homeAgendaEvents" class="agenda-frame empty">Calendar will appear here after the connection is configured.</div></div></div>
             <div class="home-component" data-home-id="calendar"><div class="card" id="homeCalendarCard"><div class="card-title">Family Calendar</div><div class="card-detail" id="homeCalendarSummary">Choose your Calendar View 2.0 device in Settings to connect your family calendar.</div><div id="homeCalendarEvents" class="empty">Calendar will appear here after the connection is configured.</div></div></div>
             <div class="home-component" data-home-id="connection"><div class="card"><div class="card-title">Hubitat Connection</div><div class="card-value status" id="connection">Connecting...</div><div class="card-detail" id="hubVersion">Checking connection</div><span id="hubStatus" class="hidden">--</span></div></div>
             <div class="home-component" data-home-id="rooms"><div class="card"><div class="card-title">Rooms</div><div class="card-value" id="roomCount">--</div><div class="card-detail" id="roomCountDetail">Rooms with devices</div></div></div>
@@ -2459,20 +2464,22 @@ function loadConfig() {
 
 const HOME_COMPONENTS = [
     {id:"statusline",label:"Status Bar"},{id:"lighting",label:"Lighting"},{id:"audio",label:"Entertainment"},{id:"climate",label:"Climate"},{id:"security",label:"Security"},
-    {id:"weather",label:"Local Weather"},{id:"radar",label:"Weather Radar"},{id:"calendar",label:"Family Calendar"},{id:"connection",label:"Hubitat Connection"},
+    {id:"weather",label:"Local Weather"},{id:"radar",label:"Weather Radar"},{id:"agenda",label:"Today's Agenda"},{id:"calendar",label:"Family Calendar"},{id:"connection",label:"Hubitat Connection"},
     {id:"rooms",label:"Rooms"},{id:"devices",label:"Devices"},{id:"mode",label:"Current Mode"},{id:"hsm",label:"Safety Monitor"},{id:"quickControls",label:"Quick Controls"}
 ];
-function defaultHomeLayout(){let row=1,col=1;return HOME_COMPONENTS.map(c=>{const span=(c.id==="calendar"||c.id==="statusline")?6:(c.id==="radar"?3:1);if(col+span-1>6){row++;col=1;}const item={type:"component",id:c.id,visible:!(c.id==="connection"||c.id==="devices"),row:row,col:col,colSpan:span,rowSpan:1};col+=span;if(col>6){row++;col=1;}return item;});}
+function homeDefaultSpan(id){return (id==="calendar"||id==="statusline")?6:(id==="radar"?3:(id==="agenda"?2:1));}
+function homeDefaultRows(id){return id==="agenda"?3:1;}
+function defaultHomeLayout(){let row=1,col=1;const list=HOME_COMPONENTS.filter(c=>c.id!=="agenda").map(c=>{const span=homeDefaultSpan(c.id);if(col+span-1>6){row++;col=1;}const item={type:"component",id:c.id,visible:!(c.id==="connection"||c.id==="devices"||c.id==="calendar"),row:row,col:col,colSpan:span,rowSpan:homeDefaultRows(c.id)};col+=span;if(col>6){row++;col=1;}return item;});const bottom=list.reduce((m,i)=>Math.max(m,i.row+i.rowSpan),1);list.push({type:"component",id:"agenda",visible:true,row:bottom,col:1,colSpan:2,rowSpan:3});return list;}
 function normalizedHomeLayout(){
     const saved=Array.isArray(dashboardConfig.homeLayout)?dashboardConfig.homeLayout:[];
     if(!saved.length)return defaultHomeLayout();
     const seen=new Set(),out=[];let nextRow=1,nextCol=1;
-    const place=(item)=>{let row=Math.max(1,Math.min(100,Number(item.row)||nextRow));let span=Math.max(1,Math.min(6,Number(item.colSpan)||((item.id==="calendar"||item.id==="statusline")?6:(item.id==="radar"?3:1))));let col=Math.max(1,Math.min(7-span,Number(item.col)||nextCol));if(!item.col&&col+span-1>6){row++;col=1;}nextRow=Math.max(nextRow,row);nextCol=col+span;if(nextCol>6){nextRow++;nextCol=1;}return {row,col,colSpan:span,rowSpan:Math.max(1,Math.min(12,Number(item.rowSpan)||1))};};
+    const place=(item)=>{let row=Math.max(1,Math.min(100,Number(item.row)||nextRow));let span=Math.max(1,Math.min(6,Number(item.colSpan)||homeDefaultSpan(item.id)));let col=Math.max(1,Math.min(7-span,Number(item.col)||nextCol));if(!item.col&&col+span-1>6){row++;col=1;}nextRow=Math.max(nextRow,row);nextCol=col+span;if(nextCol>6){nextRow++;nextCol=1;}return {row,col,colSpan:span,rowSpan:Math.max(1,Math.min(12,Number(item.rowSpan)||homeDefaultRows(item.id)))};};
     saved.forEach(item=>{if(!item||typeof item!=="object")return;
       if(item.type==="component"&&HOME_COMPONENTS.some(c=>c.id===item.id)&&!seen.has(item.id)){seen.add(item.id);out.push({type:"component",id:item.id,visible:item.visible!==false,...place(item)});}
       else if(item.type==="group"&&Array.isArray(item.components)){const members=item.components.filter(id=>HOME_COMPONENTS.some(c=>c.id===id)&&!seen.has(id));if(members.length){members.forEach(id=>seen.add(id));out.push({type:"group",id:String(item.id||("group_"+out.length)),name:String(item.name||"Home Group").slice(0,50),...place(item),components:members.map(id=>({id:id,visible:!(item.visibility&&item.visibility[id]===false)}))});}}
     });
-    HOME_COMPONENTS.forEach(c=>{if(!seen.has(c.id)){const item={type:"component",id:c.id,visible:true,colSpan:(c.id==="calendar"||c.id==="statusline")?6:(c.id==="radar"?3:1),rowSpan:1};out.push({type:"component",id:c.id,visible:true,...place(item)});}});return out;
+    HOME_COMPONENTS.forEach(c=>{if(!seen.has(c.id)){const item={type:"component",id:c.id,visible:c.id!=="calendar"||!out.some(o=>o.id==="agenda"),colSpan:homeDefaultSpan(c.id),rowSpan:homeDefaultRows(c.id)};if(c.id==="agenda"){const bottom=out.reduce((m,o)=>Math.max(m,(o.row||1)+(o.rowSpan||1)),1);item.row=bottom;item.col=1;}out.push({type:"component",id:c.id,visible:item.visible,...place(item)});}});return out;
 }
 function renderHomeLayout(){
     const root=document.getElementById("homeLayoutContainer");if(!root)return;
@@ -2543,7 +2550,7 @@ function fitHomeTiles(){
         Array.from(root.children).forEach(node=>{
             if(node.style.display==="none")return;
             if(node.classList.contains("home-layout-group")){fitHomeHost(node);return;}
-            if(node.dataset.homeId==="radar"||node.dataset.homeId==="statusline")return;
+            if(node.dataset.homeId==="radar"||node.dataset.homeId==="statusline"||node.dataset.homeId==="agenda")return;
             if(node.firstElementChild)fitHomeHost(node.firstElementChild);
         });
     }finally{
@@ -2558,7 +2565,7 @@ function fitNodeLive(node){
         if(node.dataset.noFit)return;
         if(node.dataset.roomDevice){if(node.firstElementChild)fitHomeHost(node.firstElementChild,ROOM_FIT);}
         else if(node.classList.contains("home-layout-group"))fitHomeHost(node);
-        else if(node.dataset.homeId!=="radar"&&node.firstElementChild)fitHomeHost(node.firstElementChild);
+        else if(node.dataset.homeId!=="radar"&&node.dataset.homeId!=="agenda"&&node.firstElementChild)fitHomeHost(node.firstElementChild);
     }finally{
         if(homeFitObserver)homeFitObserver.takeRecords();
         homeFitting=false;
@@ -2749,7 +2756,7 @@ function stopHomeVisualEditMode(){
     homeVisualDraft=null;document.getElementById("homeVisualEditToolbar").classList.add("hidden");renderHomeLayout();
 }
 function homeLayoutPayload(items){
-    return items.map(item=>item.type==="group"?{type:"group",id:item.id,name:item.name,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||3),rowSpan:Math.max(1,Number(item.rowSpan)||1),components:item.components.map(c=>c.id),visibility:item.components.reduce((o,c)=>{o[c.id]=c.visible!==false;return o;},{})}:{type:"component",id:item.id,visible:item.visible!==false,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||((item.id==="calendar"||item.id==="statusline")?6:(item.id==="radar"?3:1))),rowSpan:Math.max(1,Number(item.rowSpan)||1)});
+    return items.map(item=>item.type==="group"?{type:"group",id:item.id,name:item.name,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||3),rowSpan:Math.max(1,Number(item.rowSpan)||1),components:item.components.map(c=>c.id),visibility:item.components.reduce((o,c)=>{o[c.id]=c.visible!==false;return o;},{})}:{type:"component",id:item.id,visible:item.visible!==false,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||homeDefaultSpan(item.id)),rowSpan:Math.max(1,Number(item.rowSpan)||1)});
 }
 document.getElementById("homeVisualAutoFit").addEventListener("click",()=>{
     if(!homeVisualDraft)return;
@@ -2837,7 +2844,7 @@ document.getElementById("homeUngroupSelected").addEventListener("click",()=>{
 });
 document.getElementById("homeLayoutSave").addEventListener("click",()=>{
     if(homeVisualDraft){homeVisualDraft=homeLayoutDraft.map(item=>JSON.parse(JSON.stringify(item)));closeHomeLayoutEditor();renderHomeLayout();return;}
-    const payload=homeLayoutDraft.map(item=>item.type==="group"?{type:"group",id:item.id,name:item.name,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||3),rowSpan:Math.max(1,Number(item.rowSpan)||1),components:item.components.map(c=>c.id),visibility:item.components.reduce((o,c)=>{o[c.id]=c.visible!==false;return o;},{})}:{type:"component",id:item.id,visible:item.visible!==false,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||((item.id==="calendar"||item.id==="statusline")?6:(item.id==="radar"?3:1))),rowSpan:Math.max(1,Number(item.rowSpan)||1)});
+    const payload=homeLayoutDraft.map(item=>item.type==="group"?{type:"group",id:item.id,name:item.name,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||3),rowSpan:Math.max(1,Number(item.rowSpan)||1),components:item.components.map(c=>c.id),visibility:item.components.reduce((o,c)=>{o[c.id]=c.visible!==false;return o;},{})}:{type:"component",id:item.id,visible:item.visible!==false,row:Math.max(1,Number(item.row)||1),col:Math.max(1,Number(item.col)||1),colSpan:Math.max(1,Number(item.colSpan)||homeDefaultSpan(item.id)),rowSpan:Math.max(1,Number(item.rowSpan)||1)});
     const button=document.getElementById("homeLayoutSave");button.disabled=true;
     saveDashboardConfig({action:"saveHomeLayout",homeLayout:payload,homeLayoutLineCount:homeLayoutLineCountDraft}).then(()=>{closeHomeLayoutEditor();renderHomeLayout();}).catch(e=>alert("Unable to save Home page layout: "+e.message)).finally(()=>button.disabled=false);
 });
@@ -3521,6 +3528,28 @@ function renderCalendarSelection(){
         target.textContent="Calendar will appear here after the connection is configured.";
     }
 }
+function buildAgendaFrame(frameHtml){
+    const box=document.getElementById("homeAgendaEvents");if(!box)return;
+    const text=String(frameHtml||"");
+    let at=text.indexOf("src='");let quote="'";
+    if(at<0){at=text.indexOf('src="');quote='"';}
+    if(at<0){box.className="agenda-frame empty";box.textContent="The calendar frame has no address to show.";return;}
+    const startAt=at+5,endAt=text.indexOf(quote,startAt);
+    if(endAt<0)return;
+    let url;
+    try{url=new URL(text.slice(startAt,endAt).split("&amp;").join("&"));}catch(e){box.className="agenda-frame empty";box.textContent="The calendar address could not be read.";return;}
+    const wanted={mode:"AGENDA",showNav:"0",showDate:"0",showPrint:"0",showTabs:"0",showCalendars:"0",showTz:"0",showTitle:"0"};
+    Object.keys(wanted).forEach(k=>url.searchParams.set(k,wanted[k]));
+    url.searchParams.delete("height");
+    const next=url.toString();
+    const existing=box.querySelector("iframe");
+    if(existing&&existing.dataset.base===next)return;
+    box.className="agenda-frame has-frame";box.textContent="";
+    const frame=document.createElement("iframe");
+    frame.dataset.base=next;frame.src=next;frame.title="Today's agenda";frame.setAttribute("loading","lazy");
+    box.appendChild(frame);
+}
+setInterval(()=>{const fr=document.querySelector("#homeAgendaEvents iframe");if(fr&&fr.dataset.base&&!document.hidden)fr.src=fr.dataset.base;},900000);
 function loadCalendarFrame(){
     const targets=["homeCalendarEvents","calendarPageEvents"].map(id=>document.getElementById(id)).filter(Boolean);
     if(!targets.length) return;
@@ -3533,6 +3562,7 @@ function loadCalendarFrame(){
               return;
           }
           targets.forEach(t=>{t.className="calendar-frame";t.innerHTML=data.frame;});
+          buildAgendaFrame(data.frame);
       })
       .catch(error=>{
           targets.forEach(t=>{t.className="empty";t.textContent="Unable to load the calendar: "+error.message;});
@@ -3790,7 +3820,7 @@ def ensureDashboardConfig() {
     if (!(cfg.lightingDevices instanceof Collection)) cfg.lightingDevices = []
     if (!(cfg.roomLayouts instanceof Map)) cfg.roomLayouts = [:]
     if (!(cfg.homeLayout instanceof List) || !cfg.homeLayout) {
-        cfg.homeLayout = [[type:"component",id:"statusline",visible:true,colSpan:6,rowSpan:1],[type:"component",id:"lighting",visible:true],[type:"component",id:"audio",visible:true],[type:"component",id:"climate",visible:true],[type:"component",id:"security",visible:true],[type:"component",id:"weather",visible:true],[type:"component",id:"radar",visible:true,colSpan:3,rowSpan:1],[type:"component",id:"calendar",visible:true,colSpan:6,rowSpan:1],[type:"component",id:"connection",visible:false],[type:"component",id:"rooms",visible:true],[type:"component",id:"devices",visible:false],[type:"component",id:"mode",visible:true],[type:"component",id:"hsm",visible:true],[type:"component",id:"quickControls",visible:true]]
+        cfg.homeLayout = [[type:"component",id:"statusline",visible:true,colSpan:6,rowSpan:1],[type:"component",id:"lighting",visible:true],[type:"component",id:"audio",visible:true],[type:"component",id:"climate",visible:true],[type:"component",id:"security",visible:true],[type:"component",id:"weather",visible:true],[type:"component",id:"radar",visible:true,colSpan:3,rowSpan:1],[type:"component",id:"agenda",visible:true,colSpan:2,rowSpan:3],[type:"component",id:"calendar",visible:false,colSpan:6,rowSpan:1],[type:"component",id:"connection",visible:false],[type:"component",id:"rooms",visible:true],[type:"component",id:"devices",visible:false],[type:"component",id:"mode",visible:true],[type:"component",id:"hsm",visible:true],[type:"component",id:"quickControls",visible:true]]
     }
     if (!(cfg.homeLayoutLineCount instanceof Number) || cfg.homeLayoutLineCount < 1) cfg.homeLayoutLineCount = 2
     List hubitatRooms = []
@@ -3844,6 +3874,22 @@ def ensureDashboardConfig() {
             }
         } catch (e) { log.warn "Home layout tidy skipped: ${e.message}" }
         cfg.homeCleanupV1 = true
+    }
+    if (cfg.homeAgendaV1 != true) {
+        // One-time: add the Today's Agenda tile where the large Home calendar sat, and hide the large one (still available on the Family Calendar page).
+        try {
+            List layoutItems = (cfg.homeLayout instanceof List) ? (cfg.homeLayout as List) : []
+            boolean hasPositions = layoutItems.any { it instanceof Map && it.row != null }
+            if (hasPositions && !layoutItems.any { it instanceof Map && it.id == "agenda" }) {
+                Map cal = layoutItems.find { it instanceof Map && it.id == "calendar" } as Map
+                int calRow = cal ? ((cal.row ?: 1) as Integer) : (layoutItems.collect { it instanceof Map ? (((it.row ?: 1) as Integer) + ((it.rowSpan ?: 1) as Integer)) : 1 }.max() ?: 1)
+                int calRows = cal ? Math.max(3, Math.min(6, ((cal.rowSpan ?: 3) as Integer))) : 3
+                if (cal) cal.visible = false
+                layoutItems.add([type:"component", id:"agenda", visible:true, row:calRow, col:1, colSpan:2, rowSpan:calRows])
+                cfg.homeLayout = layoutItems
+            }
+        } catch (e) { log.warn "Home agenda tile migration skipped: ${e.message}" }
+        cfg.homeAgendaV1 = true
     }
     if (!(cfg.security instanceof Map)) cfg.security = [showHsm:true, showLocks:true, allowUnlock:false, keypadEnabled:false, showContacts:false, showMotion:false]
     try { applyDefaultPlacementControls(cfg) } catch (e) { log.warn "Default controls could not be applied: ${e.message}" }
@@ -4035,7 +4081,7 @@ def apiConfigSave() {
         } else if (action == "saveHomeEditSecurity") {
             error = "Editing access is managed in the Hubitat app settings."
         } else if (action == "saveHomeLayout") {
-            Set allowed = ["lighting","audio","climate","security","weather","radar","calendar","connection","rooms","devices","mode","hsm","quickControls","statusline"] as Set
+            Set allowed = ["lighting","audio","climate","security","weather","radar","calendar","agenda","connection","rooms","devices","mode","hsm","quickControls","statusline"] as Set
             List incoming = body.homeLayout instanceof Collection ? body.homeLayout as List : null
             Integer requestedLineCount = 2
             try { requestedLineCount = Math.max(1, Math.min(100, (body.homeLayoutLineCount ?: 2) as Integer)) } catch (ignored) { requestedLineCount = 2 }
@@ -4046,7 +4092,7 @@ def apiConfigSave() {
                 incoming.each { item ->
                     if (item instanceof Map && item.type?.toString() == "component") {
                         String id = item.id?.toString()
-                        if (allowed.contains(id) && !seen.contains(id)) { seen << id; clean << [type:"component",id:id,visible:(item.visible != false),row:Math.max(1,Math.min(100,(item.row as Integer ?: 1))),col:Math.max(1,Math.min(6,(item.col as Integer ?: 1))),colSpan:Math.max(1,Math.min(6,(item.colSpan as Integer ?: (id=="calendar"?6:(id=="radar"?3:1))))),rowSpan:Math.max(1,Math.min(12,(item.rowSpan as Integer ?: 1)))] }
+                        if (allowed.contains(id) && !seen.contains(id)) { seen << id; clean << [type:"component",id:id,visible:(item.visible != false),row:Math.max(1,Math.min(100,(item.row as Integer ?: 1))),col:Math.max(1,Math.min(6,(item.col as Integer ?: 1))),colSpan:Math.max(1,Math.min(6,(item.colSpan as Integer ?: (id=="calendar"?6:(id=="radar"?3:(id=="agenda"?2:1)))))),rowSpan:Math.max(1,Math.min(12,(item.rowSpan as Integer ?: 1)))] }
                         else if (!allowed.contains(id) || seen.contains(id)) error = "The Home page layout contains an invalid or duplicate component."
                     } else if (item instanceof Map && item.type?.toString() == "group") {
                         List members = item.components instanceof Collection ? item.components.collect { it.toString() } : []

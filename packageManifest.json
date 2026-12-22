@@ -1,10 +1,10 @@
 {
   "packageName": "Home Dashboard",
   "author": "YOUR NAME",
-  "version": "0.26.1",
+  "version": "0.27.1",
   "minimumHEVersion": "2.3.4",
   "dateReleased": "2026-12-18",
-  "releaseNotes": "First public release.",
+  "releaseNotes": "Adds a Today agenda tile on Home. Fixes connection errors in browsers that block the old HTTPS upgrade. Adds Regenerate access link.",
   "apps": [
     {
       "id": "6f1a2c54-3b7e-4d0a-9c11-5a8e0d2b7c01",
